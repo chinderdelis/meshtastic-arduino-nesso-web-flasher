@@ -1,7 +1,17 @@
 [![Vercel](https://img.shields.io/static/v1?label=Powered%20by&message=Vercel&style=flat&logo=vercel&color=000000)](https://vercel.com?utm_source=meshtastic&utm_campaign=oss)
 [![CLA assistant](https://cla-assistant.io/readme/badge/meshtastic/web-flasher)](https://cla-assistant.io/meshtastic/web-flasher)
 
-# Meshtastic Web Flasher
+# Meshtastic Web Flasher — Arduino Nesso N1 fork
+
+> **This fork is a Nesso-only deployment for the Arduino Nesso N1 (ESP32-C6).**
+> It keeps the upstream Meshtastic Web Flasher code (© Meshtastic) but replaces
+> the device and firmware lists with the community `arduino-nesso-n1` build.
+> The Nesso is **not** an officially supported Meshtastic device, and this
+> deployment is not affiliated with, sponsored by, or endorsed by Meshtastic or
+> Arduino. Firmware, source and support:
+> [chinderdelis/meshtastic-arduino-nesso-n1](https://github.com/chinderdelis/meshtastic-arduino-nesso-n1).
+> Upstream project:
+> [meshtastic/web-flasher](https://github.com/meshtastic/web-flasher).
 
 ## Introduction
 Welcome to the Meshtastic Web Flasher - a user-friendly, robust tool designed for flashing Meshtastic devices. Leveraging the power of Nuxt/Vue and Tailwind CSS, this web application offers an easy-to-use interface for device flashing.
@@ -38,3 +48,13 @@ Thank you for using and supporting the Meshtastic Web Flasher.
 ## Stats
 
 ![Alt](https://repobeats.axiom.co/api/embed/b5590d57a9c3443c86121c36ded22aeb28f709d2.svg "Repobeats analytics image")
+
+## Nota in italiano
+
+Questo fork pubblica il flasher web dedicato all'Arduino Nesso N1 (ESP32-C6),
+basato sul progetto originale [meshtastic/web-flasher](https://github.com/meshtastic/web-flasher)
+di Meshtastic. Non è un dispositivo Meshtastic ufficiale: firmware e supporto
+sono forniti dalla community in
+[chinderdelis/meshtastic-arduino-nesso-n1](https://github.com/chinderdelis/meshtastic-arduino-nesso-n1).
+Per il deploy su Cloudflare Pages: comando di build `pnpm generate`, directory
+di output `.output/public`, variabile `NODE_VERSION=24`.

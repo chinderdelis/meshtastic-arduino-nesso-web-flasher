@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { eventMode } from '~/types/resources'
+import { NESSO_FIRMWARE_BASE, NESSO_FIRMWARE_VERSION } from './customFirmware'
 
 // Releases live in the meshtastic-firmware-release R2 bucket, one directory per
 // version at the bucket root (see the publish-firmware job in meshtastic/firmware's
@@ -50,5 +51,8 @@ export function getManifestBasePath(version: string): string {
 export function getFirmwareBaseUrl(version: string): string {
   // The nightly lives on its own host, flat at the root
   if (isNightlyVersion(version)) return NIGHTLY_BASE
+  // The Nesso build is served from this site, next to the flasher, so it is
+  // same-origin and needs no CORS headers.
+  if (version.replace(/^v/, '') === NESSO_FIRMWARE_VERSION) return NESSO_FIRMWARE_BASE
   return `${RELEASE_BASE}/${getManifestBasePath(version)}`
 }

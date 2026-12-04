@@ -34,7 +34,7 @@
     "supported_devices": "Dispositivi supportati",
     "maker_devices": "Maker Devices",
     "makers": "Makers",
-    "diy_devices": "Dispositivi DIY",
+    "diy_devices": "Hardware supportato dalla community",
     "ham_license_required": "Amateur radio band — an amateur radio license is required to transmit",
     "product_link": "Prodotto",
     "affiliate_disclosure": "I link ai prodotti possono essere link di affiliazione. Gli acquisti possono generare una commissione per Meshtastic.",
@@ -64,7 +64,7 @@
       "arch_not_built": "This PR build does not include {arch} firmware."
     },
     "instructions": "Seleziona una delle versioni disponibili o carica un file zip scaricato da GitHub.",
-    "stable": "Stabile (o Beta)",
+    "stable": "Firmware Arduino Nesso N1",
     "unstable": "Instabile (Alfa)",
     "prerelease": "Pre-release",
     "nightly": "Nightly (develop)",

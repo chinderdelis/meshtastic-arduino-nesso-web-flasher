@@ -1,4 +1,3 @@
-import { mande } from 'mande'
 import { defineStore } from 'pinia'
 import {
   eventMode,
@@ -19,7 +18,7 @@ import { TransportWebSerial } from '@meshtastic/transport-web-serial'
 
 // biome-ignore lint/style/useImportType: WUT?
 import type { DeviceHardware } from '../types/api'
-import { createUrl } from './store'
+import { NESSO_DEVICE } from '~/utils/customFirmware'
 import { useFirmwareStore } from './firmwareStore'
 import { useSerialMonitorStore } from './serialMonitorStore'
 import { useToastStore } from './toastStore'
@@ -34,8 +33,6 @@ declare global {
     forget(): Promise<void>
   }
 }
-
-const firmwareApi = mande(createUrl('api/resource/deviceHardware'))
 
 /**
  * ============================ TEMPORARY - DO NOT MERGE ============================
@@ -236,28 +233,9 @@ export const useDeviceStore = defineStore('device', {
   },
   actions: {
     async fetchList() {
-      try {
-        // First try to fetch from the API
-        const targets = await firmwareApi.get<DeviceHardware[]>()
-        this.setTargetsList(targets)
-      }
-      catch (ex) {
-        console.error(ex)
-        // Fallback to offline list from the JSON file
-        try {
-          const response = await fetch('/data/hardware-list.json')
-          if (response.ok) {
-            const offlineHardwareList = await response.json()
-            this.setTargetsList(offlineHardwareList)
-          }
-          else {
-            console.error('Failed to load hardware list from JSON file')
-          }
-        }
-        catch (error) {
-          console.error('Error loading hardware list from JSON file:', error)
-        }
-      }
+      // Nesso-only deployment: the upstream registry does not list this board,
+      // so the picker is built from the local definition instead of the API.
+      this.setTargetsList([NESSO_DEVICE])
     },
     setTargetsList(targets: DeviceHardware[]) {
       // meshtasticd targets are never flashable from here, whatever their

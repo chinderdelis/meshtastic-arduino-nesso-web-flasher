@@ -5,7 +5,6 @@ import {
   Transport,
 } from 'esptool-js'
 import { saveAs } from 'file-saver'
-import { mande } from 'mande'
 import { defineStore } from 'pinia'
 import type { Terminal } from '@xterm/xterm'
 import { supportsNew8MBPartitionTable } from '~/utils/versionUtils'
@@ -16,12 +15,8 @@ import {
   showPrerelease,
   eventMode,
 } from '~/types/resources'
-import {
-  getFirmwareBaseUrl,
-  NIGHTLY_BASE,
-  nightlyState,
-  setNightlyVersion,
-} from '~/utils/firmwareUrl'
+import { getFirmwareBaseUrl, nightlyState } from '~/utils/firmwareUrl'
+import { NESSO_FIRMWARE } from '~/utils/customFirmware'
 import { findUnlockNightly } from '~/utils/unsupportedDevices'
 import {
   resolveVariants,
@@ -47,7 +42,6 @@ import { t } from '~/utils/i18n'
 
 import type {
   DeviceHardware,
-  FirmwareReleases,
   FirmwareResource,
   PrBuildResponse,
 } from '../types/api'
@@ -64,8 +58,6 @@ import { createUrl } from './store'
 import { useToastStore } from './toastStore'
 
 const previews = showPrerelease ? [currentPrerelease] : []
-
-const firmwareApi = mande(createUrl('api/github/firmware/list'))
 
 // In-flight PR artifact downloads, keyed by architecture. Kept outside the
 // store state so the promises are not made reactive.
@@ -290,83 +282,30 @@ export const useFirmwareStore = defineStore('firmware', {
       this.hasSeenReleaseNotes = true
     },
     async fetchList() {
-      // Skip fetching firmware list in event mode - use locked firmware only
+      // Keep upstream event-mode behaviour: the locked firmware is resolved
+      // here so its release manifest loads through the manifest-driven path.
       if (eventMode.enabled) {
-        console.log('Event mode enabled, skipping firmware API fetch')
-        // The locked build is pre-seeded into state, so setSelectedFirmware()
-        // never runs for it — and that is the only place the release manifest is
-        // fetched. Without it every event flash falls through to the legacy
-        // convention-based path, which uses stale partition offsets and asks for
-        // bleota*.bin (gone since 2.8). Resolve it here so event domains take the
-        // same manifest-driven path as flash.meshtastic.org.
         if (eventMode.firmware?.id && !this.releaseManifest) {
           await this.setSelectedFirmware(eventMode.firmware)
         }
         return
       }
 
-      firmwareApi.get<FirmwareReleases>()
-        .then(async (response: FirmwareReleases) => {
-          // Fetch release notes for each firmware version from release.meshtastic.org
-          const fetchReleaseNotesForList = async (releases: FirmwareResource[]) => {
-            for (const release of releases) {
-              // Only fetch if we don't already have release notes from the API
-              if (!release.release_notes || release.release_notes.trim().length === 0) {
-                release.release_notes = await fetchReleaseNotes(release.id)
-              }
-            }
-          }
-
-          // Only grab the latest 4 releases
-          this.stable = response.releases.stable.slice(0, 4)
-          this.alpha = response.releases.alpha.filter(f => !f.title.includes('Preview')).slice(0, 4)
-          this.previews = [
-            ...response.releases.alpha
-              .filter(f => f.title.includes('Preview') && !f.title.includes('2.6.0')) // Exclude 2.6.0 preview
-              .slice(0, 4),
-            ...previews,
-          ]
-          this.pullRequests = response.pullRequests.slice(0, 4)
-
-          // Fetch release notes for all versions in parallel
-          await Promise.all([
-            fetchReleaseNotesForList(this.stable),
-            fetchReleaseNotesForList(this.alpha),
-            fetchReleaseNotesForList(this.previews),
-            fetchReleaseNotesForList(this.pullRequests),
-          ])
-        })
-        .catch((error) => {
-          console.error('Error fetching firmware list:', error)
-          this.couldntFetchFirmwareApi = true
-        })
+      // Nesso-only deployment: the only selectable build is the local release
+      // served from /public/firmware/<version>.
+      this.couldntFetchFirmwareApi = false
+      this.stable = [NESSO_FIRMWARE]
+      this.alpha = []
+      this.previews = []
+      this.nightly = []
+      this.pullRequests = []
     },
     /**
-     * Discover the current develop "nightly" build published to
-     * nightly.meshtastic.org. Skipped entirely in event mode (never on event
-     * firmwares).
+     * Nesso-only deployment: upstream nightlies never contain this board, so
+     * the nightly channel is intentionally disabled.
      */
     async fetchNightly() {
-      if (eventMode.enabled) return
-      try {
-        const response = await fetch(`${NIGHTLY_BASE}/index.json`)
-        if (!response.ok) return // 404 before the first nightly is published -> no section
-        const data = await response.json() as { version?: string, id?: string, title?: string }
-        const id = data.id ?? (data.version ? `v${data.version}` : undefined)
-        if (!id) {
-          console.warn('Nightly index.json missing id/version', data)
-          return // malformed pointer -> don't surface a broken entry
-        }
-        setNightlyVersion(id) // register so getFirmwareBaseUrl routes it to NIGHTLY_BASE
-        const version = id.replace(/^v/, '')
-        this.nightly = [{
-          id,
-          title: data.title ?? `Meshtastic Firmware ${version} Nightly`,
-        }]
-      }
-      catch (error) {
-        console.warn('No nightly build available', error)
-      }
+      this.nightly = []
     },
     /**
      * Load a pull request's CI build as a selectable firmware version.
