@@ -24,8 +24,9 @@
     },
     {
       "name": "mt-esp32c6-ota.bin",
-      "md5": "6550b9b88ac179210529a69c824a4877",
-      "bytes": 2710176
+      "md5": "b21eaf7ef2b3f867f42032e35079f3c0",
+      "bytes": 509776,
+      "part_name": "app1"
     }
   ],
   "has_mui": false,
