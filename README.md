@@ -1,5 +1,4 @@
-[![Vercel](https://img.shields.io/static/v1?label=Powered%20by&message=Vercel&style=flat&logo=vercel&color=000000)](https://vercel.com?utm_source=meshtastic&utm_campaign=oss)
-[![CLA assistant](https://cla-assistant.io/readme/badge/meshtastic/web-flasher)](https://cla-assistant.io/meshtastic/web-flasher)
+[![Live flasher](https://img.shields.io/badge/Live%20flasher-open%20now-2ea44f?style=for-the-badge)](https://nesso-n1-flasher.pages.dev)
 
 # Meshtastic Web Flasher — Arduino Nesso N1 fork
 
