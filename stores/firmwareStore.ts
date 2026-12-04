@@ -770,7 +770,7 @@ export const useFirmwareStore = defineStore('firmware', {
           console.log(`App1 (OTA): ${otaFile.name} at offset 0x${otaOffset.toString(16)}`)
         }
         else {
-          console.error(`Could not find app1 (OTA) file or partition offset in manifest`)
+          console.warn(`No app1 (OTA) payload in manifest; skipping app1`)
         }
         
         this.flashingFileDescriptions = fileDescriptions
@@ -857,7 +857,7 @@ export const useFirmwareStore = defineStore('firmware', {
           console.log(`OTA: ${otaFile.name} at offset 0x${otaOffset.toString(16)}`)
         }
         else {
-          console.error(`Could not find OTA file or partition offset for '${PARTITION_NAMES.APP1}' in manifest`)
+          console.warn(`No app1 (OTA) payload in manifest; skipping app1`)
         }
 
         // Find the LittleFS/SPIFFS binary

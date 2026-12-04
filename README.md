@@ -52,11 +52,10 @@ flasher and the binaries share the same origin:
 - `firmware-arduino-nesso-n1-2.8.1-nesso.2.factory.bin` — merged factory image
   for clean install (`0x0`).
 - `littlefs-arduino-nesso-n1-2.8.1-nesso.2.bin` — LittleFS (`spiffs`).
-- `mt-esp32c6-ota.bin` — MeshtasticOTA loader written to `app1` (`flashApp`).
 
-> **Do not replace `mt-esp32c6-ota.bin` with the application binary.** The Nesso
-> 8 MB partition table gives `app1` only 640 KB. The OTA payload must be the
-> MeshtasticOTA loader (`bleota-c3.bin`, ~510 KB), not the ~2.7 MB app.
+> The Nesso manifest intentionally has no `app1`/`flashApp` payload: the
+> official release leaves that 640 KB slot empty. Do not add the application
+> binary there; it does not fit.
 
 When changing the firmware version, update `NESSO_FIRMWARE_VERSION`,
 `NESSO_FIRMWARE_ID` and `NESSO_FIRMWARE_BASE` in `utils/customFirmware.ts`,
