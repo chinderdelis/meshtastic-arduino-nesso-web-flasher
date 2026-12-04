@@ -3,7 +3,11 @@
 
 # Meshtastic Web Flasher — Arduino Nesso N1 fork
 
-**Live flasher: <https://nesso-n1-flasher.pages.dev>**
+## Live flasher
+
+### [Open the Nesso N1 web flasher](https://nesso-n1-flasher.pages.dev)
+
+**https://nesso-n1-flasher.pages.dev**
 
 > **This fork is a Nesso-only deployment for the Arduino Nesso N1 (ESP32-C6).**
 > It keeps the upstream Meshtastic Web Flasher code (© Meshtastic) but replaces
@@ -25,7 +29,11 @@ Welcome to the Meshtastic Web Flasher - a user-friendly, robust tool designed fo
 - **Built-in Serial Monitor**: The built-in Serial Monitor allows debugging and troubleshooting of issues encountered on Meshtastic devices via the native serial logging interface.
 
 ## Getting Started
-To use the Meshtastic Web Flasher, simply visit [https://flasher.meshtastic.org](https://flasher.meshtastic.org). The website is designed to be intuitive and easy to navigate, allowing you to start flashing your devices right away.
+For the Arduino Nesso N1, use the live flasher:
+
+**[https://nesso-n1-flasher.pages.dev](https://nesso-n1-flasher.pages.dev)**
+
+The upstream Meshtastic flasher at [flasher.meshtastic.org](https://flasher.meshtastic.org) does not include this community Nesso build.
 
 ## Contributing
 Interested in contributing? Here's how you can get involved:
@@ -76,6 +84,10 @@ Thank you for using and supporting the Meshtastic Web Flasher.
 ![Alt](https://repobeats.axiom.co/api/embed/b5590d57a9c3443c86121c36ded22aeb28f709d2.svg "Repobeats analytics image")
 
 ## Nota in italiano
+
+### Flasher online: [nesso-n1-flasher.pages.dev](https://nesso-n1-flasher.pages.dev)
+
+**Apri il flasher: <https://nesso-n1-flasher.pages.dev>**
 
 Questo fork pubblica il flasher web dedicato all'Arduino Nesso N1 (ESP32-C6),
 basato sul progetto originale [meshtastic/web-flasher](https://github.com/meshtastic/web-flasher)
