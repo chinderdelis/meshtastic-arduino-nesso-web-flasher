@@ -3,6 +3,8 @@
 
 # Meshtastic Web Flasher — Arduino Nesso N1 fork
 
+**Live flasher: <https://nesso-n1-flasher.pages.dev>**
+
 > **This fork is a Nesso-only deployment for the Arduino Nesso N1 (ESP32-C6).**
 > It keeps the upstream Meshtastic Web Flasher code (© Meshtastic) but replaces
 > the device and firmware lists with the community `arduino-nesso-n1` build.
