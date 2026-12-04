@@ -40,6 +40,31 @@ pnpm run dev
 
 Check out the full Nuxt [deployment documentation](https://nuxt.com/docs/getting-started/deployment#presets) for more information.
 
+## Firmware assets in this fork
+
+The Nesso firmware is served from `public/firmware/2.8.1-nesso.2/` so the
+flasher and the binaries share the same origin:
+
+- `firmware-2.8.1-nesso.2.json` — release manifest (targets).
+- `firmware-arduino-nesso-n1-2.8.1-nesso.2.mt.json` — target manifest (files,
+  MD5, partition table).
+- `firmware-arduino-nesso-n1-2.8.1-nesso.2.bin` — application (`app0`).
+- `firmware-arduino-nesso-n1-2.8.1-nesso.2.factory.bin` — merged factory image
+  for clean install (`0x0`).
+- `littlefs-arduino-nesso-n1-2.8.1-nesso.2.bin` — LittleFS (`spiffs`).
+- `mt-esp32c6-ota.bin` — MeshtasticOTA loader written to `app1` (`flashApp`).
+
+> **Do not replace `mt-esp32c6-ota.bin` with the application binary.** The Nesso
+> 8 MB partition table gives `app1` only 640 KB. The OTA payload must be the
+> MeshtasticOTA loader (`bleota-c3.bin`, ~510 KB), not the ~2.7 MB app.
+
+When changing the firmware version, update `NESSO_FIRMWARE_VERSION`,
+`NESSO_FIRMWARE_ID` and `NESSO_FIRMWARE_BASE` in `utils/customFirmware.ts`,
+rebuild with `pnpm generate`, and deploy:
+```bash
+wrangler pages deploy .output/public --project-name nesso-n1-flasher
+```
+
 ## Feedback and Support
 For bug reports, feature requests, or general queries, please open an issue in this repository. Your feedback helps us improve and evolve the Meshtastic Web Flasher.
 
