@@ -6,6 +6,10 @@
 - Repo fork: <https://github.com/chinderdelis/meshtastic-arduino-nesso-web-flasher>
 - Branch: `main`; cartella: `/home/anto/progetti/nesso/meshtastic/web-flasher`
 - Il device è stato flashato con successo dall'utente; il flasher è considerato operativo.
+- 2026-12-16: revisione del codice per una segnalazione generica di malfunzionamento
+  ("non ha funzionato a dovere"), senza sintomo preciso. Nessun file di codice è stato
+  modificato. Gli interventi individuati sono annotati in
+  "Correzioni individuate e da fare (2026-12-16)"; per ora non si procede con nessuno.
 - Il manifest è allineato alla release ufficiale del firmware: `app0` + factory + littlefs; la partizione `app1`/`flashApp` resta intenzionalmente vuota.
 - Dopo il flash della beta 2.8.1 il telefono va dissociato/riassociato: un bond Bluetooth vecchio può causare un reboot di alcuni minuti dopo il salvataggio impostazioni. Dopo la riassociazione l'utente ha riportato reboot veloce.
 - Il deploy Cloudflare è direct upload: un push su GitHub non aggiorna il sito.
@@ -138,6 +142,114 @@ errore ed è stato rimosso; l'app è 2.7 MB e non ci starebbe.
 - Il device attuale potrebbe avere ancora il vecchio loader OTA in `app1` dal
   flash precedente; non viene avviato ed è innocuo. Un nuovo
   "Full Erase and Install" lascia `app1` vuota.
+
+## Revisione per segnalazione di malfunzionamento (2026-12-16)
+
+Contesto: una persona ha riferito che il flasher "non ha funzionato a dovere",
+senza indicare sintomo, browser, sistema operativo o messaggio. All'autore il
+flasher funziona. Questa revisione è quindi un controllo del codice, non la
+riproduzione di un guasto.
+
+### Cosa è stato verificato (e come)
+
+- Binari serviti dal sito: i MD5 di
+  `public/firmware/2.8.1-nesso.2/firmware-arduino-nesso-n1-2.8.1-nesso.2.bin`,
+  `.factory.bin` e `littlefs-...bin` coincidono con gli asset della release
+  `releases/v2.8.1-beta/` dell'archivio (comando `md5sum`).
+- `factory.bin` scritto a `0x0` + littlefs scritto a `0x670000` ricostruiscono
+  esattamente l'immagine merged 8 MB ufficiale (confronto byte per byte in
+  Python), quindi il percorso "Full Erase and Install" usa gli stessi dati
+  della release.
+- Manifest e URL serviti dal sito live: index, `firmware-2.8.1-nesso.2.json`,
+  `.mt.json`, `.bin`, `.factory.bin`, littlefs e SVG rispondono `200`.
+- `git -C repos/meshtastic-arduino-nesso-web-flasher status --short --branch`:
+  `main...origin/main [avanti 1]`, albero di lavoro pulito (prima e dopo questa
+  annotazione non sono state toccate fonti).
+
+### Problemi individuati nel codice (da NON correggere ora)
+
+1. Clean install che resta "in corso" (bug più concreto).
+   - Dove: `stores/firmwareStore.ts:909` e `stores/firmwareStore.ts:1113`,
+     condizione `if (written === total && fileIndex > 1) this.isFlashing = false`.
+   - Perché: era scritta per i tre file upstream (app indice 0, OTA indice 1,
+     filesystem indice 2). Il manifest del Nesso ha solo due file (factory
+     indice 0, littlefs indice 1), quindi la condizione non scatta mai:
+     `isFlashing` resta `true`, la barra resta al 100%, "Start Over" non
+     compare e la scheda sembra bloccata. Il device è comunque stato scritto,
+     perché `trackDownload` viene chiamato dopo `writeFlash`.
+   - Test esistente: `stores/firmwareStore.telemetry.test.ts:274` descrive il
+     caso ("guard never fires") ma non controlla `isFlashing`.
+   - Nota: non è stato riprodotto su hardware; è un'analisi statica del codice.
+2. Etichetta partizione sbagliata durante il clean install.
+   - Dove: `components/targets/Esp32.vue:237` e seguenti.
+   - Perché: l'indice 1 viene mostrato come "OTA", ma per il Nesso il secondo
+     file è il filesystem (littlefs). Errore solo cosmetico.
+3. Primo flash poco guidato.
+   - `shouldCleanInstall` parte da `false` (`stores/firmwareStore.ts:155`):
+     un Nesso appena scartato, o con firmware Arduino, rischia di essere
+     flashato con "Update" (solo `app0` a `0x10000`) invece che con "Full Erase
+     and Install". `public/firmware/2.8.1-nesso.2/release_notes.md` non dice
+     esplicitamente che al primo flash serve il full erase.
+   - Ipotesi non verificata: potrebbe spiegare device non avviato o instabile,
+     ma non è stato provato.
+4. Possibile OTA residuo.
+   - "Update" scrive solo `app0` e non tocca `otadata`. Se `otadata` puntasse a
+     `ota_1`/`flashApp` per un OTA precedente, il device potrebbe continuare ad
+     avviare la vecchia app1. Non verificato su hardware.
+5. Fork indietro rispetto all'upstream.
+   - Base del fork: `3c64780`; `meshtastic/web-flasher` `main` è 63 commit
+     avanti. Mancano in particolare `9d43f8b` (clean install sicuro da singolo
+     `.bin`), `47c8ad5` (revisione sicurezza ESP32), `c4e95b0` (capacità flash
+     presa dalla partition table del manifest), `701fdbc` (messaggio quando la
+     release non contiene la board) e `ee89212` (preselezione board da
+     `?device=`/`?hwModel=`). Non sono la causa diretta del sintomo Nesso, ma
+     sono correzioni di sicurezza e robustezza.
+6. PWA/service worker inutile e incoerente, verificato sul sito live.
+   - `@vite-pwa/nuxt` è attivo (`nuxt.config.ts`, `pwa: {}`), `sw.js` risponde
+     `200` e registra Workbox; però `/manifest.webmanifest` risponde `404`
+     (verificato con `curl -I`) pur essendo nel precache. Per un flasher
+     mono-scopo è una possibile fonte di cache/stato stantio.
+7. Documentazione utente incompleta.
+   - Il README non ha una procedura passo-passo (Chrome/Edge desktop, cavo
+     dati, BOOT+RESET se la porta non appare, "Full Erase and Install" al primo
+     flash, dissociazione/riassociazione Bluetooth dopo il flash).
+8. Discrepanza di versione solo cosmetica.
+   - Il binario firmware contiene `v2.8.1.8e6a88d-dirty` e
+     `meshtastic-nesso-build`, mentre il flasher lo chiama `2.8.1-nesso.2`.
+
+### Ipotesi escluse o non applicabili
+
+- Binari corrotti o disallineati: escluso, MD5 e confronto con l'immagine
+  merged coincidono.
+- File mancanti sul sito: escluso, tutti i file del manifest rispondono `200`.
+- Problema di CORS: escluso, i firmware sono same-origin.
+- Web Serial su mobile: possibile causa esterna, ma il flasher mostra già il
+  warning browser in `app.vue`; non è un difetto del codice Nesso.
+
+### Correzioni individuate e da fare (non ancora fatte)
+
+Stato: tutte da fare, nessuna applicata. Non toccare il codice finché non viene
+richiesto esplicitamente.
+
+1. Correggere il completamento del clean install in `stores/firmwareStore.ts`
+   (righe 909 e 1113): usare l'ultimo indice reale di `filesToFlash` invece di
+   `fileIndex > 1`, aggiornare il test `firmwareStore.telemetry.test.ts` per
+   asserire che `isFlashing` torni `false` con 2 file e restare compatibili con
+   i 3 file upstream. Sistemare anche l'etichetta partizione in
+   `components/targets/Esp32.vue`.
+2. Rendere sicuro e chiaro il primo flash: indicare "Full Erase and Install" al
+   primo flash in `public/firmware/2.8.1-nesso.2/release_notes.md` e nel
+   README; valutare se cambiare il default di `shouldCleanInstall`.
+3. Portare selettivamente i fix upstream `9d43f8b`, `47c8ad5`, `c4e95b0`,
+   `701fdbc` (niente rebase completo: cambierebbe Nuxt e le dipendenze).
+4. Disattivare o correggere la PWA (`@vite-pwa/nuxt`) e verificare che la build
+   non produca più `sw.js`.
+5. Aggiungere al README una procedura passo-passo per l'utente.
+6. Verifiche quando si procederà: `git diff --check`,
+   `COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm test:run`,
+   `corepack pnpm generate`, controllo HTTP dei file e MD5.
+7. Il deploy è direct upload su Cloudflare Pages: un push su GitHub non
+   aggiorna il sito. Il redeploy va fatto solo su richiesta esplicita.
 
 ## Prossimi passi
 
