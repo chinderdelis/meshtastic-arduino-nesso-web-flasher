@@ -11,7 +11,6 @@ import { inlineClassStyles } from './utils/svgInlineStyles'
 const apiOrigin = process.env.API_ORIGIN || 'https://api.meshtastic.org'
 
 const ignoredDevWatchPaths = [
-  '**/.claude/**',
   '**/.git/**',
   '**/.nuxt/**',
   '**/.output/**',
