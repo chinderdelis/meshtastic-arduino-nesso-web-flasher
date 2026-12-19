@@ -1,5 +1,24 @@
 # NOTE — Flasher web per Arduino Nesso N1
 
+## Sessione 2026-12-19 - allineamento a upstream e firmware 2.8.3-nesso.1
+
+Obiettivo: portare il flasher all'ultima versione di `meshtastic/web-flasher` e servire il firmware Nesso basato su Meshtastic 2.8.3. Decisioni del proprietario: lavoro su un ramo separato, merge (non rebase), Node 24 e pnpm 9.15.9 senza installazioni globali, nessun push e nessun deploy senza una decisione presa insieme (il deploy su Cloudflare Pages e un caricamento diretto con un token del proprietario, che nessun agente cerca o salva).
+
+Stato: ramo locale `update-2.8.3` (da `main`, non pubblicato; `main` e origin invariati).
+- Commit `0a709bb`: `NOTE.md` della revisione precedente.
+- Commit `141f990`: merge di `upstream/main` (`c6e0b6d`, 63 commit e 288 file di differenza, Nuxt 4.6). Unico conflitto: `stores/deviceStore.ts` in `fetchList()`: tenuta la versione Nesso (lista dispositivi locale `[NESSO_DEVICE]`) e scartata la nuova chiamata `fetchMaintenanceUf2()` (immagini di manutenzione di altre schede, rete esterna). Gli altri file toccati da entrambi (`components/Firmware.vue`, `stores/firmwareStore.ts`, `i18n/locales/*.json`, `package.json`) si sono uniti senza conflitti e i ganci Nesso risultano presenti (`NESSO_FIRMWARE` in `fetchList()` di `firmwareStore.ts`, `NESSO_FIRMWARE_BASE` in `utils/firmwareUrl.ts`).
+- Nuovo firmware (commit successivo): cartella `public/firmware/2.8.3-nesso.1/` con `.bin` (app0), `.factory.bin`, `littlefs...bin`, `firmware-arduino-nesso-n1-2.8.3-nesso.1.mt.json`, `firmware-2.8.3-nesso.1.json`, `release_notes.md`; `utils/customFirmware.ts` punta a `2.8.3-nesso.1`; README aggiornato. La cartella `public/firmware/2.8.1-nesso.2/` e rimasta (non cancellare senza backup). I binari vengono da `releases/v2.8.3-nesso.1/` dell'archivio (build `2.8.3.65961e2`); nel `.mt.json` del flasher sono stati tenuti `hwModel 255` e immagine `nesso_n1.svg` come nella versione precedente (il firmware si presenta ancora come `PRIVATE_HW`).
+
+Comandi (dalla radice del repo, con `PATH=$HOME/.n/n/versions/node/24.24.0/bin:$PATH`; Node 24 installato con `N_PREFIX=$HOME/.n n install 24`, senza attivarlo):
+- `npx --yes pnpm@9.15.9 install --frozen-lockfile` (circa 540 MB di `node_modules`).
+- `npx --yes pnpm@9.15.9 test:run` -> 32 file, 521 test superati.
+- `npx --yes pnpm@9.15.9 generate` -> build OK, output in `.output/public`.
+- Verifica: server locale `python3 -m http.server` su `.output/public`; i 6 file di `/firmware/2.8.3-nesso.1/` rispondono 200 con MD5 identico a quello del repo. Il service worker generato (`sw.js`) non mette in cache i binari del firmware.
+
+Non verificato: apertura del sito in un browser con Web Serial; flash dal flasher aggiornato su una scheda; deploy (non fatto); comportamento della PWA dopo un aggiornamento (punto 4 delle note precedenti rimasto aperto); le altre note aperte (primo flash, fix selettivi) sono in parte superate dal merge.
+
+Prossimi passi: provare il flasher locale (`pnpm dev` o la cartella `.output/public`) con Chrome/Edge e una scheda; decidere con il proprietario push del ramo, eventuale PR/merge su `main` e deploy su Cloudflare Pages.
+
 ## Stato attuale
 
 - Flasher online: <https://nesso-n1-flasher.pages.dev>

@@ -1,0 +1,84 @@
+{
+  "version": "2.8.3-nesso.1",
+  "build_epoch": 1797634800,
+  "platformioTarget": "arduino-nesso-n1",
+  "mcu": "esp32c6",
+  "repo": "chinderdelis/meshtastic-arduino-nesso-n1",
+  "files": [
+    {
+      "name": "firmware-arduino-nesso-n1-2.8.3-nesso.1.bin",
+      "md5": "47d4db85fd4b0607c5ad198519dfa47e",
+      "bytes": 2611856,
+      "part_name": "app0"
+    },
+    {
+      "name": "firmware-arduino-nesso-n1-2.8.3-nesso.1.factory.bin",
+      "md5": "35e216472ac459c2a330fa1f75d7e990",
+      "bytes": 2677392
+    },
+    {
+      "name": "littlefs-arduino-nesso-n1-2.8.3-nesso.1.bin",
+      "md5": "1d3b0b5f2880a44d6a6550f0b5ec78ad",
+      "bytes": 1572864,
+      "part_name": "spiffs"
+    }
+  ],
+  "has_mui": false,
+  "has_inkhud": false,
+  "ram_bytes": 110864,
+  "flash_bytes": 2647333,
+  "part": [
+    {
+      "name": "nvs",
+      "type": "data",
+      "subtype": "nvs",
+      "offset": "0x9000",
+      "size": "0x5000",
+      "flags": ""
+    },
+    {
+      "name": "otadata",
+      "type": "data",
+      "subtype": "ota",
+      "offset": "0xe000",
+      "size": "0x2000",
+      "flags": ""
+    },
+    {
+      "name": "app0",
+      "type": "app",
+      "subtype": "ota_0",
+      "offset": "0x10000",
+      "size": "0x5C0000",
+      "flags": ""
+    },
+    {
+      "name": "flashApp",
+      "type": "app",
+      "subtype": "ota_1",
+      "offset": "0x5D0000",
+      "size": "0x0A0000",
+      "flags": ""
+    },
+    {
+      "name": "spiffs",
+      "type": "data",
+      "subtype": "spiffs",
+      "offset": "0x670000",
+      "size": "0x180000",
+      "flags": null
+    }
+  ],
+  "hwModel": 255,
+  "hwModelSlug": "ARDUINO_NESSO_N1",
+  "architecture": "esp32-c6",
+  "activelySupported": true,
+  "displayName": "Arduino Nesso N1",
+  "images": [
+    "nesso_n1.svg"
+  ],
+  "tags": [
+    "Arduino"
+  ],
+  "partitionScheme": "8MB"
+}

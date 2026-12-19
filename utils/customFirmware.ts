@@ -7,7 +7,7 @@ import type { DeviceHardware, FirmwareResource } from '~/types/api'
  * not (and per Meshtastic policy cannot) list this hardware.
  */
 export const NESSO_TARGET = 'arduino-nesso-n1'
-export const NESSO_FIRMWARE_VERSION = '2.8.1-nesso.2'
+export const NESSO_FIRMWARE_VERSION = '2.8.3-nesso.1'
 export const NESSO_FIRMWARE_ID = `v${NESSO_FIRMWARE_VERSION}`
 
 export const NESSO_DEVICE: DeviceHardware = {
@@ -29,7 +29,7 @@ export const NESSO_DEVICE: DeviceHardware = {
 
 export const NESSO_FIRMWARE: FirmwareResource = {
   id: NESSO_FIRMWARE_ID,
-  title: 'Arduino Nesso N1 — Meshtastic 2.8.1 beta (community)',
+  title: 'Arduino Nesso N1 — Meshtastic 2.8.3 (community)',
 }
 
 /** Same-origin directory populated from public/firmware/<version>/. */

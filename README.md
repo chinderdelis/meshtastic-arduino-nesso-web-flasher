@@ -51,16 +51,16 @@ Check out the full Nuxt [deployment documentation](https://nuxt.com/docs/getting
 
 ## Firmware assets in this fork
 
-The Nesso firmware is served from `public/firmware/2.8.1-nesso.2/` so the
+The Nesso firmware is served from `public/firmware/2.8.3-nesso.1/` so the
 flasher and the binaries share the same origin:
 
-- `firmware-2.8.1-nesso.2.json` — release manifest (targets).
-- `firmware-arduino-nesso-n1-2.8.1-nesso.2.mt.json` — target manifest (files,
+- `firmware-2.8.3-nesso.1.json` — release manifest (targets).
+- `firmware-arduino-nesso-n1-2.8.3-nesso.1.mt.json` — target manifest (files,
   MD5, partition table).
-- `firmware-arduino-nesso-n1-2.8.1-nesso.2.bin` — application (`app0`).
-- `firmware-arduino-nesso-n1-2.8.1-nesso.2.factory.bin` — merged factory image
+- `firmware-arduino-nesso-n1-2.8.3-nesso.1.bin` — application (`app0`).
+- `firmware-arduino-nesso-n1-2.8.3-nesso.1.factory.bin` — merged factory image
   for clean install (`0x0`).
-- `littlefs-arduino-nesso-n1-2.8.1-nesso.2.bin` — LittleFS (`spiffs`).
+- `littlefs-arduino-nesso-n1-2.8.3-nesso.1.bin` — LittleFS (`spiffs`).
 
 > The Nesso manifest intentionally has no `app1`/`flashApp` payload: the
 > official release leaves that 640 KB slot empty. Do not add the application
