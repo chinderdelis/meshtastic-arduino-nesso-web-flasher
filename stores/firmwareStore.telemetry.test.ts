@@ -211,6 +211,7 @@ describe('esp32 flash outcome', () => {
     const store = useFirmwareStore()
     store.selectedFirmware = STABLE
     store.manifest = MANIFEST as any
+    store.partitionScheme = '4MB'
     return store
   }
 
@@ -232,6 +233,19 @@ describe('esp32 flash outcome', () => {
       clean_install: false,
       outcome_source: 'device',
     })
+  })
+
+  it('flashes a board the registry lists without a partition scheme', async () => {
+    const store = espStore()
+    store.partitionScheme = undefined
+    const write = vi.fn(async () => {})
+    stubFlashStack(store, write)
+
+    await store.updateEspFlash(heltecV3)
+    await store.cleanInstallEspFlash(heltecV3)
+
+    expect(write).toHaveBeenCalledTimes(2)
+    expect(actionsNamed('flash_error')).toHaveLength(0)
   })
 
   it('does not report success when the write fails after the last progress callback', async () => {

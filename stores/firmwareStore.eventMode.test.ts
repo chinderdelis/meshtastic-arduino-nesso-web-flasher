@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { eventMode, setActiveEventMode } from '~/types/resources'
 import { setGlobalI18n } from '~/utils/i18n'
-import { useFirmwareStore } from './firmwareStore'
+import { useFirmwareStore, validateEspFlashWriteBounds } from './firmwareStore'
 
 // The store module reads window.location at import time (createUrl).
 // vi.hoisted runs before the imports above are evaluated.
@@ -135,5 +135,61 @@ describe('fetchBinaryContent', () => {
     fetchMock.mockResolvedValueOnce(new Response('404: Not Found', { status: 404 }))
 
     await expect(store.fetchBinaryContent('bleota-s3.bin')).rejects.toThrow(/HTTP 404/)
+  })
+
+  it('does not reuse a single uploaded factory image for other flash entries', async () => {
+    const store = useFirmwareStore()
+    await store.setFirmwareFile(new File(['factory'], 'firmware-tlora-t3s3-epaper-2.8.0.factory.bin'))
+
+    await expect(store.fetchBinaryContent('bleota-s3.bin')).rejects.toThrow(/single uploaded .factory.bin/)
+  })
+})
+
+describe('validateEspFlashWriteBounds', () => {
+  it('rejects writes that exceed the selected flash capacity', () => {
+    expect(() => validateEspFlashWriteBounds([
+      { data: 'x'.repeat(0x370001), address: 0xc90000 },
+    ], '16MB')).toThrow(/exceeds the 16MB/)
+  })
+
+  it('accepts writes that fit inside the selected flash capacity', () => {
+    expect(() => validateEspFlashWriteBounds([
+      { data: 'x'.repeat(0x100), address: 0x00 },
+    ], '16MB')).not.toThrow()
+  })
+
+  it('rejects writes when the partition scheme is unknown', () => {
+    expect(() => validateEspFlashWriteBounds([
+      { data: 'x'.repeat(0x100), address: 0x00 },
+    ], '32MB')).toThrow(/known partition scheme: 32MB/)
+  })
+
+  it('assumes 4MB when the registry has no partition scheme', () => {
+    expect(() => validateEspFlashWriteBounds([
+      { data: 'x'.repeat(0x100000), address: 0x300000 },
+    ], undefined)).not.toThrow()
+    expect(() => validateEspFlashWriteBounds([
+      { data: 'x'.repeat(0x100001), address: 0x300000 },
+    ], undefined)).toThrow(/exceeds the 4MB/)
+  })
+
+  it('takes the capacity from the manifest partition table over the registry', () => {
+    // t-watch-s3: listed as 8MB, ships a 16MB layout
+    const spiffs = { name: 'spiffs', type: 'data', subtype: 'spiffs', offset: '0xc90000', size: '0x370000', flags: '' }
+
+    expect(() => validateEspFlashWriteBounds([
+      { data: 'x'.repeat(0x370000), address: 0xc90000 },
+    ], '8MB', [spiffs])).not.toThrow()
+    expect(() => validateEspFlashWriteBounds([
+      { data: 'x'.repeat(0x370001), address: 0xc90000 },
+    ], '8MB', [spiffs])).toThrow(/exceeds the 16MB/)
+  })
+
+  it('falls back to the scheme when the partition table has no usable sizes', () => {
+    const app = { name: 'app0', type: 'app', subtype: 'ota_0', offset: '0x10000', size: '', flags: '' }
+
+    expect(() => validateEspFlashWriteBounds([
+      { data: 'x', address: 0x400000 },
+    ], '4MB', [app])).toThrow(/exceeds the 4MB/)
   })
 })
