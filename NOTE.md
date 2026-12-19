@@ -9,7 +9,11 @@
 - 2026-12-16: revisione del codice per una segnalazione generica di malfunzionamento
   ("non ha funzionato a dovere"), senza sintomo preciso. Nessun file di codice è stato
   modificato. Gli interventi individuati sono annotati in
-  "Correzioni individuate e da fare (2026-12-16)"; per ora non si procede con nessuno.
+  "Correzioni individuate e da fare (2026-12-16)".
+- 2026-12-17: punto 1 (clean install/UI) **archiviato** su indicazione dell'utente:
+  test su Nesso reale con "Full Erase and Install" riuscito e flasher considerato
+  funzionante. Nessun fix applicato e nessun file di codice modificato. I punti 2-5
+  restano da fare.
 - Il manifest è allineato alla release ufficiale del firmware: `app0` + factory + littlefs; la partizione `app1`/`flashApp` resta intenzionalmente vuota.
 - Dopo il flash della beta 2.8.1 il telefono va dissociato/riassociato: un bond Bluetooth vecchio può causare un reboot di alcuni minuti dopo il salvataggio impostazioni. Dopo la riassociazione l'utente ha riportato reboot veloce.
 - Il deploy Cloudflare è direct upload: un push su GitHub non aggiorna il sito.
@@ -163,8 +167,15 @@ riproduzione di un guasto.
 - Manifest e URL serviti dal sito live: index, `firmware-2.8.1-nesso.2.json`,
   `.mt.json`, `.bin`, `.factory.bin`, littlefs e SVG rispondono `200`.
 - `git -C repos/meshtastic-arduino-nesso-web-flasher status --short --branch`:
-  `main...origin/main [avanti 1]`, albero di lavoro pulito (prima e dopo questa
-  annotazione non sono state toccate fonti).
+  al momento della revisione `main...origin/main [avanti 1]`; in seguito è stato
+  creato il commit locale `fd9dedd` (solo note).
+- 2026-12-17: su Nesso reale l'utente ha eseguito "Full Erase and Install" con
+  esito funzionante; su questa base il punto 1 è stato archiviato. La sessione
+  non ha ispezionato la UI del browser.
+- 2026-12-17: con il Nesso collegato su `/dev/ttyACM1` (Espressif USB
+  JTAG/serial debug unit, `303a:1001`) ho letto il log seriale per 8 secondi in
+  sola lettura, senza inviare byte: solo righe runtime (`touchscreen1 action
+  TAP`, `SX126x AGC reset: warm sleep + Calibrate(0x7F)`), nessun boot log.
 
 ### Problemi individuati nel codice (da NON correggere ora)
 
@@ -180,6 +191,9 @@ riproduzione di un guasto.
    - Test esistente: `stores/firmwareStore.telemetry.test.ts:274` descrive il
      caso ("guard never fires") ma non controlla `isFlashing`.
    - Nota: non è stato riprodotto su hardware; è un'analisi statica del codice.
+   - **Stato 2026-12-17: archiviato.** Il test hardware dell'utente con "Full Erase
+     and Install" è riuscito e il flasher è considerato funzionante. Non è stato
+     applicato alcun fix. Eventuale stato UI non ispezionato dalla sessione.
 2. Etichetta partizione sbagliata durante il clean install.
    - Dove: `components/targets/Esp32.vue:237` e seguenti.
    - Perché: l'indice 1 viene mostrato come "OTA", ma per il Nesso il secondo
@@ -226,17 +240,21 @@ riproduzione di un guasto.
 - Web Serial su mobile: possibile causa esterna, ma il flasher mostra già il
   warning browser in `app.vue`; non è un difetto del codice Nesso.
 
-### Correzioni individuate e da fare (non ancora fatte)
+### Correzioni individuate (stato al 2026-12-17)
 
-Stato: tutte da fare, nessuna applicata. Non toccare il codice finché non viene
-richiesto esplicitamente.
+Stato: il punto 1 è **archiviato** su indicazione dell'utente (flasher
+funzionante nel test hardware con "Full Erase and Install"); **non va
+applicato**. I punti 2-5 restano **da fare**, nessuno applicato. Non toccare il
+codice finché non viene richiesto esplicitamente.
 
-1. Correggere il completamento del clean install in `stores/firmwareStore.ts`
-   (righe 909 e 1113): usare l'ultimo indice reale di `filesToFlash` invece di
-   `fileIndex > 1`, aggiornare il test `firmwareStore.telemetry.test.ts` per
-   asserire che `isFlashing` torni `false` con 2 file e restare compatibili con
-   i 3 file upstream. Sistemare anche l'etichetta partizione in
-   `components/targets/Esp32.vue`.
+1. **[ARCHIVIATO 2026-12-17 — non da fare]** Correggere il completamento del
+   clean install in `stores/firmwareStore.ts` (righe 909 e 1113): usare
+   l'ultimo indice reale di `filesToFlash` invece di `fileIndex > 1`,
+   aggiornare il test `firmwareStore.telemetry.test.ts` per asserire che
+   `isFlashing` torni `false` con 2 file e restare compatibili con i 3 file
+   upstream. Sistemare anche l'etichetta partizione in
+   `components/targets/Esp32.vue`. Archiviato perché il flasher è considerato
+   funzionante; nessun fix applicato.
 2. Rendere sicuro e chiaro il primo flash: indicare "Full Erase and Install" al
    primo flash in `public/firmware/2.8.1-nesso.2/release_notes.md` e nel
    README; valutare se cambiare il default di `shouldCleanInstall`.
