@@ -15,9 +15,12 @@ Comandi (dalla radice del repo, con `PATH=$HOME/.n/n/versions/node/24.24.0/bin:$
 - `npx --yes pnpm@9.15.9 generate` -> build OK, output in `.output/public`.
 - Verifica: server locale `python3 -m http.server` su `.output/public`; i 6 file di `/firmware/2.8.3-nesso.1/` rispondono 200 con MD5 identico a quello del repo. Il service worker generato (`sw.js`) non mette in cache i binari del firmware.
 
-Non verificato: apertura del sito in un browser con Web Serial; flash dal flasher aggiornato su una scheda; deploy (non fatto); comportamento della PWA dopo un aggiornamento (punto 4 delle note precedenti rimasto aperto); le altre note aperte (primo flash, fix selettivi) sono in parte superate dal merge.
+Pubblicazione (2026-12-19, autorizzata dal proprietario): `main` aggiornato su GitHub (`e6abe9c`, comprende il merge di upstream e la rimozione dei file di configurazione di strumenti AI portati da upstream) e deploy su Cloudflare Pages, progetto `nesso-n1-flasher`, deployment `07d16b4a` (https://07d16b4a.nesso-n1-flasher.pages.dev), ora anche su https://nesso-n1-flasher.pages.dev. Deploy precedente in produzione, per tornare indietro: `7901908b-bd65-4c7b-9827-616cf233e770`. Verifica sul sito live: i file di `/firmware/2.8.3-nesso.1/` e il manifest della 2.8.1 rispondono 200 con MD5 identico al repo; il bundle JS contiene `2.8.3-nesso.1`; `/models/` ora risponde 404.
+Come si e fatto il deploy: la cartella `.output/public` pesa 129 MB (103 MB di `models/` 3D di upstream, mai usati perche `images` del Nesso contiene solo SVG) e dalla linea del proprietario (circa 0,4 MB/s in invio) il caricamento si bloccava a 45 file. Si e caricata una copia senza `models/`: `cp -r .output/public <dir>; rm -rf <dir>/models; PATH=$HOME/.n/n/versions/node/24.24.0/bin:$PATH CI=true wrangler pages deploy <dir> --project-name nesso-n1-flasher --branch main --commit-dirty=true < /dev/null` (209 file, circa 26 MB, 48 s). Non usare un `timeout` corto e controllare sempre l'esito reale (codice di uscita e lista deploy), non il solo testo a video. Il token di Cloudflare e gestito da Wrangler fuori dal repo e non e mai stato letto.
 
-Prossimi passi: provare il flasher locale (`pnpm dev` o la cartella `.output/public`) con Chrome/Edge e una scheda; decidere con il proprietario push del ramo, eventuale PR/merge su `main` e deploy su Cloudflare Pages.
+Non verificato: apertura del sito in un browser con Web Serial; flash dal flasher aggiornato su una scheda; comportamento della PWA dopo un aggiornamento (punto 4 delle note precedenti rimasto aperto); le altre note aperte (primo flash, fix selettivi) sono in parte superate dal merge.
+
+Prossimi passi: provare il flasher online con Chrome/Edge e una scheda ("Full Erase and Install" al primo flash).
 
 ## Stato attuale
 
