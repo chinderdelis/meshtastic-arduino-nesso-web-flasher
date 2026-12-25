@@ -82,6 +82,10 @@ Thank you for using and supporting the Meshtastic Web Flasher.
 
 ![Alt](https://repobeats.axiom.co/api/embed/b5590d57a9c3443c86121c36ded22aeb28f709d2.svg "Repobeats analytics image")
 
+## Credits
+
+Nesso N1 version by [Antonino Albanese (chinderdelis)](https://github.com/chinderdelis), based on the [Meshtastic web flasher](https://github.com/meshtastic/web-flasher).
+
 ## Nota in italiano
 
 ### Flasher online: [nesso-n1-flasher.pages.dev](https://nesso-n1-flasher.pages.dev)
