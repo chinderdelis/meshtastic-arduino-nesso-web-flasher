@@ -16,7 +16,7 @@ import {
   eventMode,
 } from '~/types/resources'
 import { getFirmwareBaseUrl, nightlyState } from '~/utils/firmwareUrl'
-import { NESSO_FIRMWARE } from '~/utils/customFirmware'
+import { NESSO_FIRMWARES } from '~/utils/customFirmware'
 import { findUnlockNightly } from '~/utils/unsupportedDevices'
 import {
   resolveVariants,
@@ -322,10 +322,10 @@ export const useFirmwareStore = defineStore('firmware', {
         return
       }
 
-      // Nesso-only deployment: the only selectable build is the local release
+      // Nesso-only deployment: the selectable builds are the local releases
       // served from /public/firmware/<version>.
       this.couldntFetchFirmwareApi = false
-      this.stable = [NESSO_FIRMWARE]
+      this.stable = [...NESSO_FIRMWARES]
       this.alpha = []
       this.previews = []
       this.nightly = []

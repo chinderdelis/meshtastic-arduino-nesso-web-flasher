@@ -9,8 +9,9 @@ servire il firmware dalla stessa origine del sito.
 - Sito live: <https://nesso-n1-flasher.pages.dev>
 - Repo: <https://github.com/chinderdelis/meshtastic-arduino-nesso-web-flasher>
 - Branch di lavoro: `main`
-- Firmware: versione flasher `2.8.1-nesso.2`, basata su Meshtastic
-  `2.8.1.8e6a88d`, nella cartella `public/firmware/2.8.1-nesso.2/`.
+- Firmware offerti: `2.8.4-nesso.1` (Meshtastic `2.8.4.518d1da`) e
+  `2.8.3-nesso.1` (`2.8.3.65961e2`), in `public/firmware/<versione>/`. La cartella
+  `2.8.1-nesso.2` resta nel repo ma non e piu in elenco.
 - Device: `hwModel: 255`, `hwModelSlug: ARDUINO_NESSO_N1`,
   `platformioTarget: arduino-nesso-n1`, architettura `esp32-c6`.
 
@@ -42,14 +43,13 @@ l'account ID nel repo.
 
 ## Invarianti sul firmware
 
-- Il manifest ufficiale del Nesso contiene solo:
-  - `firmware-arduino-nesso-n1-2.8.1-nesso.2.bin` → `app0`
-  - `firmware-arduino-nesso-n1-2.8.1-nesso.2.factory.bin` → clean install a `0x0`
-  - `littlefs-arduino-nesso-n1-2.8.1-nesso.2.bin` → `spiffs`
+- Il manifest di ogni versione del Nesso contiene solo:
+  - `firmware-arduino-nesso-n1-<versione>.bin` → `app0`
+  - `firmware-arduino-nesso-n1-<versione>.factory.bin` → clean install a `0x0`
+  - `littlefs-arduino-nesso-n1-<versione>.bin` → `spiffs`
 - **Non aggiungere un payload OTA in `app1`/`flashApp`.** Quella partizione è
   da 640 KB; l'app è da 2.7 MB. La release ufficiale la lascia vuota.
-- Non cambiare `NESSO_FIRMWARE_VERSION`, `NESSO_FIRMWARE_ID` o
-  `NESSO_FIRMWARE_BASE` in `utils/customFirmware.ts` senza aggiornare anche
+- Non cambiare `NESSO_RELEASES` in `utils/customFirmware.ts` senza aggiornare anche
   cartella, nomi file, manifest e MD5.
 - Non sostituire gli asset con file non verificati: controllare byte e MD5.
 - Non usare le API upstream per lista device o firmware: il fork deve restare

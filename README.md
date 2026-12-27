@@ -51,23 +51,24 @@ Check out the full Nuxt [deployment documentation](https://nuxt.com/docs/getting
 
 ## Firmware assets in this fork
 
-The Nesso firmware is served from `public/firmware/2.8.3-nesso.1/` so the
-flasher and the binaries share the same origin:
+The flasher offers two Nesso builds, `2.8.4-nesso.1` (listed first) and
+`2.8.3-nesso.1`. Each is served from `public/firmware/<version>/` so the flasher
+and the binaries share the same origin, with these files:
 
-- `firmware-2.8.3-nesso.1.json` — release manifest (targets).
-- `firmware-arduino-nesso-n1-2.8.3-nesso.1.mt.json` — target manifest (files,
+- `firmware-<version>.json` — release manifest (targets).
+- `firmware-arduino-nesso-n1-<version>.mt.json` — target manifest (files,
   MD5, partition table).
-- `firmware-arduino-nesso-n1-2.8.3-nesso.1.bin` — application (`app0`).
-- `firmware-arduino-nesso-n1-2.8.3-nesso.1.factory.bin` — merged factory image
+- `firmware-arduino-nesso-n1-<version>.bin` — application (`app0`).
+- `firmware-arduino-nesso-n1-<version>.factory.bin` — merged factory image
   for clean install (`0x0`).
-- `littlefs-arduino-nesso-n1-2.8.3-nesso.1.bin` — LittleFS (`spiffs`).
+- `littlefs-arduino-nesso-n1-<version>.bin` — LittleFS (`spiffs`).
 
 > The Nesso manifest intentionally has no `app1`/`flashApp` payload: the
 > official release leaves that 640 KB slot empty. Do not add the application
 > binary there; it does not fit.
 
-When changing the firmware version, update `NESSO_FIRMWARE_VERSION`,
-`NESSO_FIRMWARE_ID` and `NESSO_FIRMWARE_BASE` in `utils/customFirmware.ts`,
+To add a build, create its directory and add it to `NESSO_RELEASES` in
+`utils/customFirmware.ts`, then run `pnpm test:run`,
 rebuild with `pnpm generate`, and deploy:
 ```bash
 wrangler pages deploy .output/public --project-name nesso-n1-flasher

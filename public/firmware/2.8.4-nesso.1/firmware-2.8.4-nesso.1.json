@@ -1,0 +1,9 @@
+{
+  "version": "2.8.4-nesso.1",
+  "targets": [
+    {
+      "board": "arduino-nesso-n1",
+      "platform": "esp32c6"
+    }
+  ]
+}

@@ -1,5 +1,15 @@
 # NOTE — Flasher web per Arduino Nesso N1
 
+## Sessione 2026-12-27 - scelta della versione (2.8.4 e 2.8.3)
+
+Richiesta del proprietario: permettere di scegliere la versione nel flasher. Il 2026-12-27 il proprietario ha approvato commit, push e deploy.
+
+- `utils/customFirmware.ts`: elenco `NESSO_RELEASES` e `getNessoFirmwareBase()`; `utils/firmwareUrl.ts` e `stores/firmwareStore.ts` usano l'elenco.
+- Nuova cartella `public/firmware/2.8.4-nesso.1/`, con gli stessi binari della release GitHub `v2.8.4-nesso.1`.
+- Nuovo test `utils/customFirmware.test.ts`. Aggiornati `README.md` e `AGENTS.md`.
+- Verificato: `pnpm test:run` 524 test superati (33 file); `pnpm generate` OK (Node 24, pnpm 9.15.9).
+- Non verificato: menu nel browser, flash dal flasher.
+
 ## Sessione 2026-12-19 - allineamento a upstream e firmware 2.8.3-nesso.1
 
 Obiettivo: portare il flasher all'ultima versione di `meshtastic/web-flasher` e servire il firmware Nesso basato su Meshtastic 2.8.3. Decisioni del proprietario: lavoro su un ramo separato, merge (non rebase), Node 24 e pnpm 9.15.9 senza installazioni globali, nessun push e nessun deploy senza una decisione presa insieme (il deploy su Cloudflare Pages e un caricamento diretto con un token del proprietario, che nessun agente cerca o salva).

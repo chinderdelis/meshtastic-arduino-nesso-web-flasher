@@ -7,8 +7,11 @@ import type { DeviceHardware, FirmwareResource } from '~/types/api'
  * not (and per Meshtastic policy cannot) list this hardware.
  */
 export const NESSO_TARGET = 'arduino-nesso-n1'
-export const NESSO_FIRMWARE_VERSION = '2.8.3-nesso.1'
-export const NESSO_FIRMWARE_ID = `v${NESSO_FIRMWARE_VERSION}`
+/** Builds offered by the flasher, newest first. Each one has its own public/firmware/<version>/. */
+export const NESSO_RELEASES = [
+  { version: '2.8.4-nesso.1', meshtastic: '2.8.4' },
+  { version: '2.8.3-nesso.1', meshtastic: '2.8.3' },
+]
 
 export const NESSO_DEVICE: DeviceHardware = {
   // PRIVATE_HW: community ports do not get an official HardwareModel id.
@@ -27,10 +30,13 @@ export const NESSO_DEVICE: DeviceHardware = {
   url: 'https://github.com/chinderdelis/meshtastic-arduino-nesso-n1',
 }
 
-export const NESSO_FIRMWARE: FirmwareResource = {
-  id: NESSO_FIRMWARE_ID,
-  title: 'Arduino Nesso N1 — Meshtastic 2.8.3 (community)',
-}
+export const NESSO_FIRMWARES: FirmwareResource[] = NESSO_RELEASES.map(({ version, meshtastic }) => ({
+  id: `v${version}`,
+  title: `Arduino Nesso N1 — Meshtastic ${meshtastic} (community)`,
+}))
 
-/** Same-origin directory populated from public/firmware/<version>/. */
-export const NESSO_FIRMWARE_BASE = `/firmware/${NESSO_FIRMWARE_VERSION}`
+/** Same-origin directory of a Nesso build, or undefined for any other version. */
+export function getNessoFirmwareBase(version: string): string | undefined {
+  const clean = version.replace(/^v/, '')
+  return NESSO_RELEASES.some(release => release.version === clean) ? `/firmware/${clean}` : undefined
+}
