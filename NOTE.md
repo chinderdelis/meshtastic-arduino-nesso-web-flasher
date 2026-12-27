@@ -3,6 +3,9 @@
 ## Sessione 2026-12-27 - scelta della versione (2.8.4 e 2.8.3)
 
 Richiesta del proprietario: permettere di scegliere la versione nel flasher. Il 2026-12-27 il proprietario ha approvato commit, push e deploy.
+- Pubblicato: commit `237d9ad` su `main`; deploy Cloudflare Pages `4739927e` (https://nesso-n1-flasher.pages.dev). Deploy precedente, per tornare indietro: `07d16b4a`.
+- Comandi del deploy: `rsync -a --delete --exclude=models/ .output/public/ .output/deploy/` e `wrangler pages deploy .output/deploy --project-name nesso-n1-flasher --branch main --commit-dirty=true`. Il primo tentativo e fallito perche il server di autenticazione Cloudflare non rispondeva; il secondo e riuscito.
+- Verificato sul sito live: i 12 file di `2.8.4-nesso.1` e `2.8.3-nesso.1` hanno MD5 uguale al repo e il bundle contiene entrambe le versioni.
 
 - `utils/customFirmware.ts`: elenco `NESSO_RELEASES` e `getNessoFirmwareBase()`; `utils/firmwareUrl.ts` e `stores/firmwareStore.ts` usano l'elenco.
 - Nuova cartella `public/firmware/2.8.4-nesso.1/`, con gli stessi binari della release GitHub `v2.8.4-nesso.1`.
